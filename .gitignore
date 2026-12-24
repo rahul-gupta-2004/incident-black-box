@@ -1,0 +1,7 @@
+node_modules/
+.env
+.code0/
+code0_prompts.docx
+dist/
+*.log
+.DS_Store
