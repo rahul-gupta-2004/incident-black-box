@@ -1,0 +1,20 @@
+# Render Blueprint: single free Node web service.
+# Express serves the built React client (client/dist) and the /api routes
+# from the same service, so no separate frontend host is needed.
+services:
+  - type: web
+    name: incident-black-box
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Optional: set MONGODB_URI in the Render dashboard to persist data
+      # in MongoDB Atlas. Without it the app runs on the in-memory demo
+      # store and data resets whenever the service restarts or sleeps.
+      - key: MONGODB_URI
+        sync: false
