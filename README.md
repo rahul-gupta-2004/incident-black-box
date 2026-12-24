@@ -4,12 +4,31 @@ When production breaks, Incident Black Box answers one question fast: **what cha
 
 It is a small MERN app for on-call engineers. It records services with owners, change events (deployments, config changes, feature flags, alerts), and incidents. For each incident it builds an investigation view: a what-changed timeline for the 6 hours before the incident, an explainable suspicious-change ranking, the blast radius, a persistent rollback checklist, and a postmortem draft you can copy.
 
+## Live demo
+
+<!-- LIVE_DEMO_URL: replace this line with the deployed Render URL after deploy -->
+
+Deployment link coming soon. The app is set up to deploy as a single free
+Render web service (see "Deployment and storage" below).
+
 ## Screenshots
 
-Screenshots of the four screens (incident overview, investigation, services,
-change log) are in `docs/screenshots/` in the project download:
-`dashboard.png`, `incident-detail.png`, `services.png`, `changes.png`.
-Run the app locally to see the live console.
+**Incident overview** — counts, open incidents with owners, recent changes.
+
+![Incident overview dashboard](docs/screenshots/dashboard.svg)
+
+**Incident investigation** — most suspicious change, evidence timeline,
+ranking with reasons, blast radius, rollback checklist.
+
+![Incident investigation screen](docs/screenshots/incident-detail.svg)
+
+**Services** — registry with owners, health and dependencies.
+
+![Services registry](docs/screenshots/services.svg)
+
+**Change log** — deployments, config changes, flags and alerts with rollback steps.
+
+![Change log](docs/screenshots/changes.svg)
 
 ## Features
 
@@ -57,7 +76,9 @@ incident-black-box/
         memoryStore.js    in-memory demo store (auto-seeded)
         index.js          picks MongoDB if reachable, else demo store
     test/                 node:test suites for scoring and the API
-  docs/screenshots/
+  docs/screenshots/       README screenshots (SVG with embedded image)
+  package.json            root build/start scripts for deployment
+  render.yaml             Render Blueprint (single free web service)
 ```
 
 The store layer is the one deliberate piece of indirection: routes talk to a small store interface, and the server uses MongoDB when `MONGODB_URI` is set and reachable, otherwise a clearly labelled in-memory demo store so the app still runs end to end with zero setup.
@@ -147,6 +168,30 @@ Production client build:
 cd client
 npm run build
 ```
+
+## Deployment and storage
+
+**Where the app is hosted:** Render, as one free Node web service named
+`incident-black-box` (Blueprint in `render.yaml`). The build installs and
+builds the React client, installs the server dependencies, and Express then
+serves both the built frontend (`client/dist`) and the `/api` routes from the
+same service. Health check: `GET /api/health`. Render provides the `PORT`;
+`NODE_ENV=production` is set in the Blueprint.
+
+**Where MongoDB is hosted:** nowhere yet. There is no MongoDB Atlas cluster
+behind this project today. The deployed demo runs on the in-memory demo
+store, so the seed scenario always loads, but anything you add or tick resets
+whenever the free service restarts or wakes from sleep. That is fine for a
+demo and keeps the deploy at zero cost and zero setup.
+
+To make data persist later:
+
+1. Create a free MongoDB Atlas cluster (M0) and a database user.
+2. Allow network access from anywhere (`0.0.0.0/0`), since Render free
+   services do not have a fixed outbound IP.
+3. In the Render dashboard, set the `MONGODB_URI` environment variable to
+   the Atlas connection string and redeploy. `GET /api/health` will then
+   report `"store": "mongodb"`, `"dbConnected": true`.
 
 ## How this was built
 
