@@ -6,10 +6,11 @@ It is a small MERN app for on-call engineers. It records services with owners, c
 
 ## Live demo
 
-<!-- LIVE_DEMO_URL: replace this line with the deployed Render URL after deploy -->
+**Live demo: https://incident-black-box.onrender.com**
 
-Deployment link coming soon. The app is set up to deploy as a single free
-Render web service (see "Deployment and storage" below).
+Hosted on Render's free tier as a single web service, so the first load
+after a period of inactivity can take a little while to wake up. See
+"Deployment and storage" below for how it is hosted and where the data lives.
 
 ## Screenshots
 
